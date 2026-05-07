@@ -1,0 +1,563 @@
+DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="[Tu Nombre/Centro Educativo]">
+    <meta name="description" content="Recurso Educativo Abierto (REA) de Matemáticas e Historia de Almería">
+    <title>El Tesoro de Al-Mariya - Historia y Mates</title>
+    <!-- Cargamos Tailwind CSS y FontAwesome -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Quicksand:wght@400;600&family=Amiri:ital@0;1&display=swap');
+
+        :root {
+            --color-alcazaba: #d4a373;
+            --color-oro: #b8860b;
+            --color-jardin: #606c38;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #fefae0;
+            color: #283618;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .font-ancient {
+            font-family: 'Cinzel', serif;
+        }
+
+        .reading-font {
+            font-family: 'Amiri', serif;
+            line-height: 1.8;
+        }
+
+        .card-pattern {
+            background-color: #ffffff;
+            background-image: url("https://www.transparenttextures.com/patterns/azulejo.png");
+            border: 4px solid var(--color-alcazaba);
+            border-radius: 1.5rem;
+        }
+
+        .theory-section {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            border: 2px solid #e9edc9;
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #ffd700, #b8860b);
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+            box-shadow: 0 4px 15px rgba(184, 134, 11, 0.4);
+            animation: pulse-gold 2.5s infinite;
+        }
+
+        @keyframes pulse-gold {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+
+        .btn-primary {
+            background-color: var(--color-alcazaba);
+            color: white;
+        }
+
+        .nav-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 0.5rem;
+            border-radius: 0.75rem;
+            transition: all 0.2s;
+            font-size: 0.75rem;
+            font-weight: 700;
+            border: 2px solid transparent;
+        }
+
+        .nav-btn.active {
+            background-color: #fef3c7;
+            color: #78350f;
+            border-color: #fcd34d;
+        }
+
+        .element-label {
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .history-frame {
+            border: 20px solid transparent;
+            border-image: url("https://www.transparenttextures.com/patterns/arabesque.png") 30 stretch;
+            background: #fffcf2;
+        }
+
+        .locked {
+            filter: grayscale(1);
+            opacity: 0.6;
+            cursor: not-allowed !important;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: #e9edc9;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        @keyframes drawStroke {
+            to { stroke-dashoffset: 0; }
+        }
+
+        .animate-perimeter {
+            stroke-dasharray: 400;
+            stroke-dashoffset: 400;
+            animation: drawStroke 4s linear infinite;
+        }
+
+        @keyframes fillArea {
+            0%, 100% { fill-opacity: 0.1; }
+            50% { fill-opacity: 0.8; }
+        }
+
+        .animate-area {
+            animation: fillArea 3s ease-in-out infinite;
+        }
+
+        footer {
+            margin-top: auto;
+            width: 100%;
+            text-align: center;
+            padding: 2rem 1rem;
+            font-size: 0.875rem;
+            color: #78350f;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+<div id="app" class="flex-grow flex flex-col items-center p-4 md:p-8">
+    <!-- Cabecera fija -->
+    <header class="w-full max-w-5xl flex justify-between items-center mb-6 bg-white p-4 rounded-2xl shadow-md border-b-4 border-amber-600">
+        <div>
+            <h1 class="text-xl md:text-2xl font-bold text-amber-800 uppercase">Sabios de Al-Mariya</h1>
+            <p class="text-xs font-semibold text-amber-600">Almería: 4º de Primaria</p>
+        </div>
+        <div class="flex gap-4 items-center">
+            <div class="text-lg font-bold text-amber-700 bg-amber-50 px-4 py-1 rounded-full border border-amber-100">
+                <i class="fas fa-star mr-1"></i><span id="score">0</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navegación Principal -->
+    <nav id="main-nav" class="hidden w-full max-w-5xl bg-white mb-6 p-2 rounded-2xl shadow-sm border border-amber-100 flex justify-around items-center">
+        <button onclick="showScreen('screen-intro')" id="nav-intro" class="nav-btn text-amber-700 hover:bg-amber-50">
+            <i class="fas fa-home text-xl mb-1"></i> INICIO
+        </button>
+        <button onclick="showScreen('screen-theory')" id="nav-theory" class="nav-btn text-amber-700 hover:bg-amber-50">
+            <i class="fas fa-book-open text-xl mb-1"></i> TEORÍA
+        </button>
+        <button onclick="showScreen('screen-map')" id="nav-map" class="nav-btn text-amber-700 hover:bg-amber-50">
+            <i class="fas fa-map-marked-alt text-xl mb-1"></i> MISIONES
+        </button>
+    </nav>
+
+    <main id="game-container" class="w-full max-w-5xl">
+        
+        <!-- Pantalla: Introducción Histórica -->
+        <section id="screen-intro" class="card-pattern p-6 md:p-10 shadow-2xl text-center">
+            <div class="mb-6">
+                <span class="bg-amber-100 text-amber-800 px-4 py-1 rounded-full text-sm font-bold tracking-widest">AÑO 955 d.C.</span>
+            </div>
+            <h2 class="text-3xl md:text-5xl text-amber-900 mb-6">El Origen de Al-Mariya</h2>
+            
+            <div class="history-frame p-6 mb-8 text-left reading-font text-xl text-gray-800 italic">
+                <p class="mb-4">
+                    Hace más de mil años, en el año <strong>955</strong>, el gran califa de Córdoba, <strong>Abderramán III</strong>, decidió fundar una ciudad estratégica junto al mar: <strong>Al-Mariya</strong>. La Atalaya o Espejo del Mar.
+                </p>
+                <p class="mb-4">
+                    Al-Mariya se convirtió en el puerto más importante del Califato. Para protegerla, el Califa ordenó construir la <strong>Alcazaba</strong>, una fortaleza inexpugnable.
+                </p>
+                <p>
+                    Hoy, tú has sido elegido para recuperar los antiguos conocimientos geométricos de Almería. ¿Podrás superar los 40 retos?
+                </p>
+            </div>
+
+            <div class="flex flex-col items-center gap-4">
+                <p class="text-amber-800 font-bold text-lg animate-bounce">↓ Comienza tu formación ↓</p>
+                <button onclick="showTheory()" class="btn-gold px-12 py-6 rounded-2xl text-2xl font-bold flex flex-col items-center w-full md:w-auto shadow-xl">
+                    <i class="fas fa-scroll text-4xl mb-2"></i>
+                    <span>ENTRAR EN LA ESCUELA</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Pantalla: Biblioteca de Teoría -->
+        <section id="screen-theory" class="hidden pb-12">
+            <div class="flex justify-between items-center mb-8 sticky top-0 bg-[#fefae0] py-4 z-10 border-b-2 border-amber-200">
+                <h2 class="text-3xl font-bold text-amber-900"><i class="fas fa-university mr-3"></i>Biblioteca Real</h2>
+                <button onclick="showScreen('screen-map')" class="btn-primary px-8 py-3 rounded-full font-bold shadow-lg">IR AL MAPA <i class="fas fa-map-marked-alt ml-2"></i></button>
+            </div>
+
+            <div class="space-y-12">
+                <div class="theory-section shadow-sm">
+                    <h3 class="text-2xl font-bold text-amber-800 mb-6 border-b-2 border-amber-100 pb-2">1. Los Polígonos y sus Partes</h3>
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <!-- Clasificación -->
+                        <div class="bg-amber-50 p-6 rounded-xl border border-amber-200">
+                            <h4 class="font-bold text-amber-900 mb-4 text-center underline">Diccionario de Sabios</h4>
+                            <div class="grid grid-cols-1 gap-1 text-sm">
+                                <div class="flex justify-between"><span>3: <strong>Triángulo</strong></span></div>
+                                <div class="flex justify-between"><span>4: <strong>Cuadrilátero</strong></span></div>
+                                <div class="flex justify-between"><span>5: <strong>Pentágono</strong></span></div>
+                                <div class="flex justify-between"><span>6: <strong>Hexágono</strong></span></div>
+                                <div class="flex justify-between"><span>7: <strong>Heptágono</strong></span></div>
+                                <div class="flex justify-between"><span>8: <strong>Octógono</strong></span></div>
+                                <div class="flex justify-between"><span>9: <strong>Eneágono</strong></span></div>
+                                <div class="flex justify-between"><span>10: <strong>Decágono</strong></span></div>
+                                <div class="flex justify-between text-amber-700 font-bold"><span>11: <strong>Endecágono</strong></span></div>
+                                <div class="flex justify-between text-amber-700 font-bold"><span>12: <strong>Dodecágono</strong></span></div>
+                            </div>
+                        </div>
+
+                        <!-- Elementos Visuales -->
+                        <div class="bg-white p-4 border-2 border-amber-200 rounded-xl flex flex-col items-center text-center">
+                            <span class="text-xs font-bold text-amber-600 mb-2 uppercase tracking-widest">Elementos del Polígono</span>
+                            <svg viewBox="0 0 200 200" class="w-full max-w-[180px] h-auto">
+                                <rect x="40" y="40" width="120" height="120" fill="#d4a37311" />
+                                <line x1="40" y1="40" x2="160" y2="160" stroke="#ef4444" stroke-width="2" stroke-dasharray="4" />
+                                <text x="100" y="90" transform="rotate(45, 100, 90)" class="element-label" fill="#ef4444">DIAGONAL</text>
+                                <rect x="40" y="40" width="120" height="120" fill="none" stroke="#d4a373" stroke-width="4" />
+                                <text x="100" y="35" text-anchor="middle" class="element-label" fill="#d4a373">LADO</text>
+                                <path d="M 40 60 A 20 20 0 0 0 60 40" fill="none" stroke="#606c38" stroke-width="3" />
+                                <text x="65" y="65" class="element-label" fill="#606c38">ÁNGULO</text>
+                                <circle cx="40" cy="40" r="6" fill="#b8860b" />
+                                <text x="25" y="35" class="element-label" fill="#b8860b">VÉRTICE</text>
+                            </svg>
+                        </div>
+
+                        <div class="bg-white p-4 border-2 border-amber-200 rounded-xl flex flex-col items-center">
+                            <span class="text-xs font-bold text-amber-600 mb-2 uppercase tracking-widest">Hexágono (6 lados)</span>
+                            <svg viewBox="0 0 200 200" class="w-full max-w-[180px] h-auto">
+                                <polygon points="100,30 160,65 160,135 100,170 40,135 40,65" fill="#606c3811" stroke="#606c38" stroke-width="3" />
+                                <circle cx="100" cy="30" r="4" fill="#b8860b" />
+                                <circle cx="160" cy="65" r="4" fill="#b8860b" />
+                                <circle cx="160" cy="135" r="4" fill="#b8860b" />
+                                <circle cx="100" cy="170" r="4" fill="#b8860b" />
+                                <circle cx="40" cy="135" r="4" fill="#b8860b" />
+                                <circle cx="40" cy="65" r="4" fill="#b8860b" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Perímetro y Área -->
+                <div class="theory-section bg-amber-50/50">
+                    <h3 class="text-2xl font-bold text-amber-800 mb-6 border-b-2 border-amber-100 pb-2">2. Perímetro vs Área</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div class="p-6 bg-white rounded-xl shadow border-b-4 border-green-500 text-center">
+                            <h4 class="font-bold text-green-800 mb-2 uppercase">Perímetro</h4>
+                            <p class="text-sm mb-4">Es la longitud del contorno.</p>
+                            <div class="flex justify-center p-4">
+                                <svg width="100" height="100" viewBox="0 0 100 100">
+                                    <rect x="10" y="10" width="80" height="80" fill="none" stroke="#eee" stroke-width="2" />
+                                    <rect x="10" y="10" width="80" height="80" fill="none" stroke="#22c55e" stroke-width="6" class="animate-perimeter" />
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="p-6 bg-white rounded-xl shadow border-b-4 border-blue-500 text-center">
+                            <h4 class="font-bold text-blue-800 mb-2 uppercase">Área</h4>
+                            <p class="text-sm mb-4">Es el espacio interior.</p>
+                            <div class="flex justify-center p-4">
+                                <svg width="100" height="100" viewBox="0 0 100 100">
+                                    <rect x="10" y="10" width="80" height="80" fill="#3b82f6" class="animate-area" />
+                                    <rect x="10" y="10" width="80" height="80" fill="none" stroke="#3b82f6" stroke-width="2" />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pantalla: Mapa de Misiones -->
+        <section id="screen-map" class="hidden grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="card-pattern p-6 cursor-pointer hover:bg-amber-50 transition-all" onclick="startMission(1)">
+                <h3 class="text-xl font-bold mb-2 text-amber-800"><i class="fas fa-shopping-basket mr-2"></i>Misión 1: El Zoco</h3>
+                <p class="text-sm text-gray-600">Operaciones básicas en el mercado.</p>
+                <div class="progress-bar mt-4"><div id="bar-1" class="h-full bg-amber-500" style="width:0%"></div></div>
+                <div class="flex justify-between text-xs font-bold mt-1"><span>Progreso</span><span id="stat-1">0/10</span></div>
+            </div>
+            
+            <div class="card-pattern p-6 cursor-pointer hover:bg-amber-50 transition-all" onclick="startMission(2)">
+                <h3 class="text-xl font-bold mb-2 text-amber-800"><i class="fas fa-chess-rook mr-2"></i>Misión 2: La Alcazaba</h3>
+                <p class="text-sm text-gray-600">Geometría de la fortaleza.</p>
+                <div class="progress-bar mt-4"><div id="bar-2" class="h-full bg-amber-700" style="width:0%"></div></div>
+                <div class="flex justify-between text-xs font-bold mt-1"><span>Progreso</span><span id="stat-2">0/10</span></div>
+            </div>
+
+            <div class="card-pattern p-6 cursor-pointer hover:bg-amber-50 transition-all" onclick="startMission(3)">
+                <h3 class="text-xl font-bold mb-2 text-amber-800"><i class="fas fa-scroll mr-2"></i>Misión 3: Escuela de Sabios</h3>
+                <p class="text-sm text-gray-600">Identificación de polígonos.</p>
+                <div class="progress-bar mt-4"><div id="bar-3" class="h-full bg-amber-900" style="width:0%"></div></div>
+                <div class="flex justify-between text-xs font-bold mt-1"><span>Progreso</span><span id="stat-3">0/10</span></div>
+            </div>
+
+            <div id="mission-final-btn" class="card-pattern p-6 cursor-pointer locked transition-all" onclick="startMission(4)">
+                <h3 class="text-xl font-bold mb-2 text-blue-900"><i class="fas fa-school mr-2"></i>Misión 4: Tu Colegio</h3>
+                <p class="text-sm text-gray-600">El desafío final en el entorno real.</p>
+                <div class="progress-bar mt-4"><div id="bar-4" class="h-full bg-blue-600" style="width:0%"></div></div>
+                <div class="flex justify-between text-xs font-bold mt-1"><span>Estatus</span><span id="stat-4">BLOQUEADO</span></div>
+            </div>
+        </section>
+
+        <!-- Pantalla: Zona de Juego -->
+        <section id="screen-challenge" class="hidden card-pattern p-6 md:p-10 shadow-2xl min-h-[500px] flex flex-col">
+            <div class="flex justify-between items-center mb-6">
+                <span id="challenge-count" class="bg-amber-100 text-amber-800 px-4 py-1 rounded-full font-bold"></span>
+                <button onclick="showScreen('screen-map')" class="text-red-600 font-bold text-sm uppercase tracking-widest">Abandonar</button>
+            </div>
+            <div id="challenge-content" class="flex-grow flex flex-col justify-center items-center"></div>
+            <div id="hint-area" class="hidden mt-6 p-4 bg-blue-50 border-l-4 border-blue-400 rounded text-sm italic text-blue-800"></div>
+        </section>
+
+    </main>
+
+    <!-- Modal de Mensajes -->
+    <div id="modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl scale-in-center">
+            <div id="modal-icon" class="text-6xl mb-4"></div>
+            <h2 id="modal-title" class="text-2xl font-bold mb-2 text-amber-900"></h2>
+            <p id="modal-text" class="mb-6 text-gray-600"></p>
+            <button onclick="closeModal()" class="btn-primary px-8 py-3 rounded-full font-bold w-full shadow-lg">ENTENDIDO</button>
+        </div>
+    </div>
+</div>
+
+<!-- Pie de página con Autoría y Licencia -->
+<footer>
+    <div class="max-w-5xl mx-auto border-t border-amber-200 pt-6">
+        <p class="font-bold mb-2">© 2026 - Creado por Pedro Manuel García Vilar</p>
+        <p class="text-xs mb-4">Recurso educativo para 4º de Primaria - Almería, España</p>
+        <div class="flex flex-col items-center justify-center gap-2">
+            <a rel="license" href="http://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" class="hover:opacity-80 transition-opacity">
+                <img alt="Licencia Creative Commons" style="border-width:0" src="https://i.creativecommons.org/l/by-nc-sa/4.0/88x31.png" />
+            </a>
+            <p class="text-[10px] max-w-xs mx-auto leading-tight">
+                Esta obra está bajo una <a rel="license" href="http://creativecommons.org/licenses/by-nc-sa/4.0/" class="underline">Licencia Creative Commons Atribución-NoComercial-CompartirIgual 4.0 Internacional</a>.
+                Al compartirla, debes citar siempre al autor original.
+            </p>
+        </div>
+    </div>
+</footer>
+
+<script>
+    // Configuración y Estado
+    let state = {
+        score: 0,
+        mission1: 0, mission2: 0, mission3: 0, mission4: 0,
+        target: 10,
+        currentMission: null,
+        currentQ: null
+    };
+
+    function showScreen(id) {
+        document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+        document.getElementById(id).classList.remove('hidden');
+
+        const nav = document.getElementById('main-nav');
+        if (id === 'screen-intro') {
+            nav.classList.add('hidden');
+        } else {
+            nav.classList.remove('hidden');
+        }
+
+        document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+        if (id === 'screen-intro') document.getElementById('nav-intro')?.classList.add('active');
+        if (id === 'screen-theory') document.getElementById('nav-theory')?.classList.add('active');
+        if (id === 'screen-map') document.getElementById('nav-map')?.classList.add('active');
+
+        if(id === 'screen-map') updateUI();
+        window.scrollTo(0, 0);
+    }
+
+    function showTheory() { showScreen('screen-theory'); }
+
+    function updateUI() {
+        document.getElementById('score').innerText = state.score;
+        let completed = 0;
+        for(let i=1; i<=4; i++) {
+            const val = state[`mission${i}`];
+            document.getElementById(`stat-${i}`).innerText = `${val}/${state.target}`;
+            document.getElementById(`bar-${i}`).style.width = `${(val/state.target)*100}%`;
+            if(i < 4 && val >= state.target) completed++;
+        }
+        const finalBtn = document.getElementById('mission-final-btn');
+        if(completed >= 3) {
+            finalBtn.classList.remove('locked');
+            if(state.mission4 < state.target) document.getElementById('stat-4').innerText = `${state.mission4}/${state.target}`;
+        }
+    }
+
+    function startMission(id) {
+        if(id === 4 && document.getElementById('mission-final-btn').classList.contains('locked')) {
+            openModal("Bloqueado", "Completa las otras misiones para desbloquear el colegio.", "🔒");
+            return;
+        }
+        state.currentMission = id;
+        generateQuestion();
+        showScreen('screen-challenge');
+        document.getElementById('main-nav').classList.add('hidden');
+    }
+
+    function generateQuestion() {
+        const m = state.currentMission;
+        const progress = state[`mission${m}`];
+        document.getElementById('challenge-count').innerText = `Reto ${progress + 1} de 10`;
+        document.getElementById('hint-area').classList.add('hidden');
+
+        let q = {};
+        const vA = 10 + progress;
+        const vB = 2 + (progress % 4);
+
+        if(m === 1) { // EL ZOCO
+            const scenarios = [
+                { t: `En el Zoco, un mercader tiene 150m de seda. Vende ${vA}m. ¿Cuántos le quedan?`, a: 150-vA, h: "Es una resta sencilla: 150 menos los metros vendidos." },
+                { t: `Si compras ${vB} sacos de especias a 12 monedas cada uno. ¿Cuánto pagas?`, a: vB*12, h: "Multiplica sacos por el precio de uno." },
+                { t: `Tienes ${vA*2} naranjas y las repartes en 2 cestas iguales. ¿Cuántas hay en cada una?`, a: vA, h: "Repartir es dividir entre 2." },
+                { t: `Un dromedario lleva 200 fardos y otro lleva ${vA*10}. ¿Total?`, a: 200+(vA*10), h: "Suma las dos cantidades de carga." },
+                { t: `Repartes 60 monedas entre ${vB} niños. ¿Cuántas le tocan a cada uno?`, a: Math.floor(60/vB), h: "Divide el total de monedas." },
+                { t: `Vendes 5 túnicas por 25 monedas cada una. ¿Cuánto ganas?`, a: 125, h: "Calcula 25 x 5." },
+                { t: `De 100 dátiles, 15 están malos. ¿Cuántos puedes comer?`, a: 85, h: "Resta los dátiles malos." },
+                { t: `Un barco trae 48 ánforas y otro 52. ¿Cuántas hay en el puerto?`, a: 100, h: "Suma las dos llegadas." },
+                { t: `Si 10 alfombras cuestan 80 monedas. ¿Cuánto cuesta una sola?`, a: 8, h: "Divide el precio total entre 10." },
+                { t: `Tenías 500 monedas y gastas 240 en el mercado. ¿Saldo actual?`, a: 260, h: "Resta el gasto al total." }
+            ];
+            q = scenarios[progress];
+        } 
+        else if(m === 2) { // ALCAZABA
+            const scenarios = [
+                { t: `Un patio mide 20m de largo y ${vB+5}m de ancho. ¿Cuál es su Área?`, a: 20*(vB+5), h: "Área = Largo x Ancho." },
+                { t: `Una torre cuadrada tiene ${vB+3}m de lado. ¿Cuál es su Perímetro?`, a: (vB+3)*4, h: "Perímetro = Lado x 4." },
+                { t: `Un muro mide 30m de largo y 4m de alto. ¿Qué superficie tiene el muro?`, a: 120, h: "Calcula el área del rectángulo." },
+                { t: `Jardín triangular con lados de 5m, 5m y 8m. ¿Cuánto mide el contorno?`, a: 18, h: "El contorno es el Perímetro: suma los 3 lados." },
+                { t: `Un estanque tiene 100m² de área y 10m de ancho. ¿Cuánto mide su largo?`, a: 10, h: "Largo = Área dividida entre el ancho." },
+                { t: `Perímetro de un patio cuadrado de 6m de lado.`, a: 24, h: "Suma 6 cuatro veces." },
+                { t: `Una sala hexagonal tiene 6 lados de 3m cada uno. ¿Perímetro?`, a: 18, h: "Suma sus 6 lados." },
+                { t: `Área de una puerta de 2m de base y 4m de altura.`, a: 8, h: "Multiplica base por altura." },
+                { t: `Un salón real mide 12m por 10m. ¿Cuántos metros cuadrados (Área) tiene?`, a: 120, h: "Largo x Ancho." },
+                { t: `Si el perímetro de un patio cuadrado es 20m. ¿Cuánto mide su lado?`, a: 5, h: "Divide 20 entre sus 4 lados iguales." }
+            ];
+            q = scenarios[progress];
+        }
+        else if(m === 3) { // ESCUELA DE SABIOS
+            const scenarios = [
+                { t: `¿Cuántos vértices tiene un Heptágono?`, a: 7, h: "Recuerda: Hepta significa siete." },
+                { t: `Número de lados de un Hexágono.`, a: 6, h: "Hexa significa seis." },
+                { t: `¿Cuántos ángulos tiene un Pentágono?`, a: 5, h: "Tiene los mismos ángulos que lados." },
+                { t: `¿Cuántos lados tiene un Octógono?`, a: 8, h: "Piensa en un pulpo (octopus)." },
+                { t: `Vértices de un Decágono.`, a: 10, h: "Deca significa diez." },
+                { t: `¿Cuántos lados tiene un Endecágono?`, a: 11, h: "Es el que tiene once lados." },
+                { t: `Número de lados de un Dodecágono.`, a: 12, h: "Do-deca: dos y diez." },
+                { t: `¿Cuántos lados tiene un cuadrilátero?`, a: 4, h: "Cuatro lados." },
+                { t: `Suma los lados de un triángulo y un cuadrado. ¿Total?`, a: 7, h: "3 + 4." },
+                { t: `Si un polígono tiene 6 ángulos, ¿cuántos lados tiene?`, a: 6, h: "Lados y ángulos siempre coinciden." }
+            ];
+            q = scenarios[progress];
+        }
+        else if(m === 4) { // COLEGIO
+            const scenarios = [
+                { t: `La pizarra de tu clase mide 4m por 2m. ¿Cuál es su Área?`, a: 8, h: "Multiplica base por altura." },
+                { t: `La pista deportiva mide 25m x 15m. ¿Cuál es su Perímetro?`, a: 80, h: "Suma los cuatro lados (25+15+25+15)." },
+                { t: `Un mural cuadrado mide 3m de lado. ¿Área ocupada?`, a: 9, h: "Lado por Lado." },
+                { t: `En clase sois 24. Si cada uno trae 3 lápices, ¿cuántos hay en total?`, a: 72, h: "Multiplicación directa." },
+                { t: `Una baldosa cuadrada de 30cm de lado. ¿Perímetro?`, a: 120, h: "30 x 4." },
+                { t: `Ventana del aula de 1m por 2m. ¿Área de luz?`, a: 2, h: "1 x 2." },
+                { t: `Una mesa hexagonal de comedor tiene 1m por cada lado. ¿Perímetro?`, a: 6, h: "Suma sus 6 lados." },
+                { t: `El recreo es de 30 min. Llevas 18 min. ¿Cuánto falta?`, a: 12, h: "Calcula la diferencia." },
+                { t: `Para rodear un huerto de 60m de perímetro con vallas de 2m. ¿Cuántas necesitas?`, a: 30, h: "Divide 60 entre 2." },
+                { t: `Dibujas un octógono de 5cm por lado. ¿Su contorno mide...?`, a: 40, h: "5 x 8 lados." }
+            ];
+            q = scenarios[progress];
+        }
+
+        state.currentQ = q;
+        const container = document.getElementById('challenge-content');
+        container.innerHTML = `
+            <div class="bg-amber-50 p-8 rounded-3xl border-2 border-amber-100 mb-8 max-w-2xl w-full text-center">
+                <p class="text-2xl text-gray-800 leading-relaxed font-medium">${q.t}</p>
+            </div>
+            <div class="flex flex-col items-center gap-4">
+                <input type="number" id="user-ans" class="w-48 p-4 text-4xl text-center border-4 border-amber-200 rounded-2xl focus:border-amber-600 outline-none" placeholder="?">
+                <button onclick="checkAns()" class="btn-primary px-12 py-4 rounded-full font-bold text-xl shadow-lg hover:scale-105 transition-transform">ENTREGAR</button>
+                <button onclick="toggleHint()" class="text-blue-600 font-bold text-sm mt-2 hover:underline">Consultar al Sabio (Pista)</button>
+            </div>
+        `;
+        document.getElementById('user-ans').focus();
+    }
+
+    function toggleHint() {
+        const area = document.getElementById('hint-area');
+        area.innerText = state.currentQ.h;
+        area.classList.remove('hidden');
+    }
+
+    function checkAns() {
+        const input = document.getElementById('user-ans');
+        const val = parseInt(input.value);
+        if(isNaN(val)) return;
+
+        if(val === state.currentQ.a) {
+            state.score += 50;
+            state[`mission${state.currentMission}`]++;
+            if(state[`mission${state.currentMission}`] >= state.target) {
+                if(state.mission4 >= state.target) {
+                    triggerVictory();
+                } else {
+                    openModal("¡Excelente!", "Has completado esta misión con éxito.", "🌟");
+                    showScreen('screen-map');
+                }
+            } else {
+                generateQuestion();
+            }
+        } else {
+            openModal("¡Error!", "Revisa tus cálculos, sabio. ¡Tú puedes!", "🧐");
+            input.value = "";
+            input.focus();
+        }
+    }
+
+    function openModal(title, text, icon) {
+        document.getElementById('modal-title').innerText = title;
+        document.getElementById('modal-text').innerText = text;
+        document.getElementById('modal-icon').innerText = icon;
+        document.getElementById('modal').classList.remove('hidden');
+    }
+
+    function closeModal() { document.getElementById('modal').classList.add('hidden'); }
+
+    function triggerVictory() {
+        document.getElementById('game-container').innerHTML = `
+            <div class="card-pattern p-12 text-center shadow-2xl">
+                <h2 class="text-5xl text-amber-900 mb-8 font-ancient">¡GRAN SABIO!</h2>
+                <div class="text-9xl mb-8">🏆</div>
+                <p class="text-2xl mb-12 font-bold text-amber-800">Has dominado las matemáticas de Al-Mariya. ¡Almería celebra tu victoria!</p>
+                <button onclick="location.reload()" class="btn-gold px-12 py-5 rounded-full font-bold text-xl shadow-lg">Empezar de nuevo</button>
+            </div>
+        `;
+        document.getElementById('main-nav').classList.add('hidden');
+    }
+
+    // Inicializar
+    updateUI();
+</script>
+
+</body>
+</html>
